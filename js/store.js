@@ -41,8 +41,21 @@ export function load() {
 
 export const get = () => state;
 
+const changeListeners = new Set();
+/** Benachrichtigung bei jeder gespeicherten Änderung (z. B. für den Cloud-Sync). */
+export function onChange(fn) { changeListeners.add(fn); return () => changeListeners.delete(fn); }
+
 export function save() {
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* Speicher voll oder gesperrt */ }
+  changeListeners.forEach((fn) => { try { fn(state); } catch { /* ignore */ } });
+}
+
+/** Kompletten Zustand ersetzen (Cloud-Daten übernehmen). */
+export function replace(data) {
+  if (!data || data.version !== 1 || !Array.isArray(data.clubs)) throw new Error('Ungültige Daten aus der Cloud.');
+  state = normalize(data);
+  save();
+  return state;
 }
 
 export function update(fn) {

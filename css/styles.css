@@ -147,10 +147,10 @@ h1, h2, .hero-num, .big-value, .rec-club, .step-count b, .modal-head h2 { font-v
 .fab span { display: none; }
 @media (min-width: 960px) { .top-actions { display: none; } }
 @media (max-width: 959px) {
-  .page-head { padding-right: 104px; position: relative; }
+  .page-head { padding-right: 156px; position: relative; }
   .page-head-row { padding-right: 0; padding-top: 52px; }
-  .run-head { padding-right: 104px; }
-  .report-actions { padding-right: 104px; }
+  .run-head { padding-right: 156px; }
+  .report-actions { padding-right: 156px; }
 }
 
 /* ---------- Layout helpers ---------- */
@@ -241,7 +241,7 @@ h1, h2, .hero-num, .big-value, .rec-club, .step-count b, .modal-head h2 { font-v
 .badge-gold { background: var(--accent-fill); color: #133B2A; }
 .pill { font-size: 13px; font-weight: 600; background: var(--surface-2); padding: 4px 11px; border-radius: 999px; }
 
-input[type="number"], input:not([type]), select, textarea {
+input[type="number"], input[type="text"], input[type="email"], input[type="password"], input:not([type]), select, textarea {
   width: 100%; min-height: 44px; padding: 9px 12px;
   border: 1px solid var(--border); border-radius: var(--radius-sm);
   background: var(--surface); color: var(--text);
@@ -765,3 +765,33 @@ kbd { display: inline-block; min-width: 22px; padding: 1px 6px; margin: 0 2px; b
 .off-course { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: rgba(255, 255, 255, .08); border-radius: 12px; padding: 12px; margin: 10px 0; font-size: 14px; }
 .off-course span { flex: 1 1 200px; }
 .off-course .btn-ghost { color: var(--hero-text); border-color: rgba(255, 255, 255, .3); }
+
+/* ---------- Konto ---------- */
+.account-wrap { max-width: 520px; display: grid; gap: 4px; }
+.back-link { margin-bottom: 8px; }
+.account-link { text-decoration: none; }
+.account-link.is-active { border-color: var(--gold-2); color: var(--gold-2); }
+.field { display: grid; gap: 5px; margin-bottom: 12px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.field input:disabled { opacity: .65; }
+.field.has-error input { border-color: var(--danger); box-shadow: 0 0 0 1px var(--danger); }
+.field-error { color: var(--danger); font-weight: 600; font-size: 12px; }
+.form-error { display: flex; gap: 8px; align-items: flex-start; background: var(--danger-bg); color: var(--danger); padding: 10px 12px; border-radius: 12px; font-weight: 600; font-size: 14px; }
+.form-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: -4px 0 14px; flex-wrap: wrap; }
+.check { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; margin: 4px 0 10px; cursor: pointer; }
+.check input { margin-top: 3px; accent-color: var(--accent-fill); width: 16px; height: 16px; }
+.check.has-error { color: var(--danger); }
+.btn-block { width: 100%; margin-top: 6px; }
+.big-icon { display: inline-grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; background: var(--ok-bg); color: var(--ok); margin: 4px auto 10px; }
+.center-h { justify-content: center; margin-bottom: 10px; }
+.privacy { margin: 6px 0 14px; font-size: 13px; color: var(--muted); }
+.privacy summary { cursor: pointer; font-weight: 600; color: var(--accent); padding: 4px 0; }
+.privacy p { margin: 8px 0; }
+.sync-line { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.sync-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--muted); flex: none; }
+.sync-dot.is-ok { background: var(--ok); }
+.sync-dot.is-error { background: var(--danger); }
+.sync-dot.is-off { background: var(--warn); }
+.sync-dot.is-busy { background: var(--accent-fill); animation: pulse 1s infinite; }
+.choice-grid { display: grid; gap: 8px; margin: 12px 0; }
+.danger-bg { background: var(--danger) !important; color: #fff !important; }
+code { font-family: ui-monospace, Consolas, monospace; font-size: .9em; background: var(--surface-2); padding: 1px 5px; border-radius: 5px; }
