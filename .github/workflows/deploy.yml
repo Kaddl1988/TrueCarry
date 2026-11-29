@@ -19,6 +19,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Sicherheitscheck – keine .env-Dateien im Repo
+        run: |
+          if git ls-files | grep -E '(^|/)\.env($|\.)' | grep -v '\.env\.example$'; then
+            echo "::error::.env-Datei im Repository gefunden – sofort entfernen und Schlüssel austauschen!"
+            exit 1
+          fi
       - uses: actions/setup-node@v4
         with:
           node-version: 22
