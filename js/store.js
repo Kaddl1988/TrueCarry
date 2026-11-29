@@ -15,6 +15,9 @@ function defaults() {
     activeRun: null, // laufender Drill – übersteht Neuladen der Seite
     activeRoutine: null,
     lastBackup: null,
+    course: null, // geladener Platz (OSM), offline nutzbar
+    round: { holeIdx: 0, auto: true, shotStart: null },
+    gpsShots: [],
     caddie: { distance: 140, windSpeed: 10, windDir: 0, elevation: 0, altitude: 100, temp: 20, refAltitude: 100, shotBearing: null, weather: null },
   };
 }
@@ -23,7 +26,8 @@ function normalize(s) {
   const base = defaults();
   const out = { ...base, ...s };
   out.caddie = { ...base.caddie, ...(s.caddie ?? {}) };
-  for (const k of ['clubs', 'sessions', 'customDrills']) if (!Array.isArray(out[k])) out[k] = base[k];
+  out.round = { ...base.round, ...(s.round ?? {}) };
+  for (const k of ['clubs', 'sessions', 'customDrills', 'gpsShots']) if (!Array.isArray(out[k])) out[k] = base[k];
   return out;
 }
 

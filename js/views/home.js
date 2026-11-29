@@ -7,6 +7,7 @@ import { formQuote, weaknessRadar, radarSvg, suggestDrill } from '../analytics.j
 import { downloadBackup } from '../settings.js';
 import { resumeBanners } from './training.js';
 import { esc, icon, signed } from '../ui.js';
+import { listClips } from '../tracer/clips.js';
 
 const DAY = 864e5;
 
@@ -95,9 +96,10 @@ export function render(root) {
     <section class="card tracer-teaser">
       <div>
         <p class="eyebrow">Shot-Tracer-Highlights</p>
-        <h2>Deine besten Ballflüge – bald hier</h2>
-        <p class="muted">Der Kamera-Shot-Tracer mit TV-Tracer-Linie und 4-Sekunden-Clips kommt in Phase 2.</p>
-        <a class="btn btn-ghost" href="#/tracer">Vorschau ansehen</a>
+        <h2 id="hl-title">Mach deinen Ballflug sichtbar</h2>
+        <p class="muted" id="hl-text">Handy hinter dich stellen, schlagen – die Tracer-Linie erscheint wie im TV.</p>
+        <div class="hl-clips" id="hl-clips"></div>
+        <a class="btn btn-ghost" href="#/tracer">${icon('camera', 16)} Shot-Tracer öffnen</a>
       </div>
       <svg viewBox="0 0 220 120" class="teaser-art" aria-hidden="true">
         <path d="M20 112 C 70 10, 150 0, 196 64" fill="none" stroke="#E5C158" stroke-width="5" stroke-linecap="round" opacity=".35"/>
@@ -109,4 +111,13 @@ export function render(root) {
   root.onclick = (e) => {
     if (e.target.closest('[data-action="backup"]')) { downloadBackup(); render(root); }
   };
+
+  // Letzte Tracer-Clips nachladen (IndexedDB ist asynchron).
+  listClips().then((clips) => {
+    const box = root.querySelector('#hl-clips');
+    if (!box || !clips.length) return;
+    root.querySelector('#hl-title').textContent = 'Deine letzten Ballflüge';
+    root.querySelector('#hl-text').textContent = `${clips.length} Clip${clips.length > 1 ? 's' : ''} im Archiv`;
+    box.innerHTML = clips.slice(0, 4).map((c) => `<a href="#/tracer/clip/${esc(c.id)}" title="${esc(c.result.label)}"><img src="${c.thumb}" alt="${esc(c.result.label)}, ${esc(c.clubName ?? '')}"><span>${esc(c.result.label)}</span></a>`).join('');
+  }).catch(() => {});
 }

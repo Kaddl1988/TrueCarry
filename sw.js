@@ -1,11 +1,12 @@
 // Offline-Fähigkeit: Netzwerk zuerst (immer aktuell), bei fehlender Verbindung aus dem Cache.
 // Auf der Range mit schwachem Netz: nach 3 s Wartezeit wird der Cache genommen.
-const CACHE = 'truecarry-v2';
+const CACHE = 'truecarry-v3';
 const ASSETS = [
   './', './index.html', './manifest.webmanifest', './css/styles.css', './icons/icon.svg', './icons/contours.svg',
   './js/app.js', './js/store.js', './js/data.js', './js/ui.js', './js/units.js', './js/drills.js', './js/settings.js',
-  './js/calc.js', './js/analytics.js', './js/csv.js', './js/target.js',
-  './js/views/home.js', './js/views/tracer.js', './js/views/training.js', './js/views/bag.js', './js/views/caddie.js', './js/views/report.js',
+  './js/calc.js', './js/analytics.js', './js/csv.js', './js/target.js', './js/geo.js',
+  './js/tracer/shape.js', './js/tracer/media.js', './js/tracer/clips.js',
+  './js/views/home.js', './js/views/tracer.js', './js/views/training.js', './js/views/bag.js', './js/views/caddie.js', './js/views/report.js', './js/views/course.js',
 ];
 
 self.addEventListener('install', (e) => {

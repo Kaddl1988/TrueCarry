@@ -4,6 +4,7 @@ import * as store from '../store.js';
 import { playsLike, recommend, WIND_DIRS, COMPASS, compassName, relativeWind } from '../calc.js';
 import { esc, icon, signed, toast } from '../ui.js';
 import { d, fmt, fmtSigned, getUnit, toDisplay, fromDisplay } from '../units.js';
+import * as course from './course.js';
 
 const LIMITS = { distance: [20, 260], windSpeed: [0, 50], elevation: [-40, 40], altitude: [0, 4000], refAltitude: [0, 4000], temp: [-10, 45] };
 const timeFmt = new Intl.DateTimeFormat('de-DE', { hour: '2-digit', minute: '2-digit' });
@@ -56,7 +57,8 @@ async function fetchWeather() {
   };
 }
 
-export function render(root) {
+export function render(root, params = []) {
+  if (params[0] === 'gps') return course.render(root);
   const c = store.get().caddie;
   const u = getUnit();
   const distMin = Math.round(toDisplay(LIMITS.distance[0]));
@@ -67,6 +69,7 @@ export function render(root) {
       <p class="eyebrow">Caddie</p>
       <h1>Plays-Like-Rechner</h1>
       <p class="lead">Fahnen-Distanz, Wind und Höhe eingeben – TrueCarry wählt den Schläger aus deinem Bag.</p>
+      ${course.caddieTabs('calc')}
     </header>
     <div class="caddie-layout">
       <section class="card result-card" aria-live="polite" id="caddie-result"></section>
