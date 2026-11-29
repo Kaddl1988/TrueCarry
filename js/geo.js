@@ -225,9 +225,63 @@ export function buildCourse(raw, courseId, origin) {
   };
 }
 
+const FEATURES = 'way["golf"~"^(hole|green|bunker|water_hazard|lateral_water_hazard)$"]';
+
 export function overpassQuery(lat, lon, radius = 2500) {
   const a = `around:${radius},${lat},${lon}`;
-  return `[out:json][timeout:40];way["golf"~"^(hole|green|bunker|water_hazard|lateral_water_hazard)$"](${a});out tags geom;way["leisure"="golf_course"](${a});out tags geom;relation["leisure"="golf_course"](${a});out tags;`;
+  return `[out:json][timeout:40];${FEATURES}(${a});out tags geom;way["leisure"="golf_course"](${a});out tags geom;relation["leisure"="golf_course"](${a});out tags;`;
+}
+
+/** Alle Golf-Daten in einem Rechteck (Platz-Umriss + Rand) – zum Laden eines Platzes aus der Umkreissuche. */
+export function areaQuery({ s, w, n, e }) {
+  const b = `${s},${w},${n},${e}`;
+  return `[out:json][timeout:40];${FEATURES}(${b});out tags geom;way["leisure"="golf_course"](${b});out tags geom;relation["leisure"="golf_course"](${b});out tags;`;
+}
+
+/** Nur Name, Mittelpunkt und Umriss-Rechteck aller Plätze im Umkreis – klein und schnell. */
+export function nearbyQuery(lat, lon, radiusKm = 25) {
+  const a = `around:${Math.round(radiusKm * 1000)},${lat},${lon}`;
+  return `[out:json][timeout:30];(way["leisure"="golf_course"](${a});relation["leisure"="golf_course"](${a}););out tags center bb;`;
+}
+
+/** Overpass-Antwort der Umkreissuche → Liste nach Entfernung, Dubletten (Umriss + Relation) zusammengefasst. */
+export function parseNearby(json, player) {
+  const list = [];
+  for (const el of json.elements ?? []) {
+    const t = el.tags ?? {};
+    const b = el.bounds;
+    // Overpass liefert mit „bb“ oft kein „center“ → Mitte aus dem Umriss-Rechteck.
+    const c = el.center ?? (b ? { lat: (b.minlat + b.maxlat) / 2, lon: (b.minlon + b.maxlon) / 2 } : el.lat != null ? { lat: el.lat, lon: el.lon } : null);
+    if (!c) continue;
+    list.push({
+      id: `${el.type}/${el.id}`,
+      name: t.name ?? 'Golfplatz ohne Namen',
+      center: { lat: r6(c.lat), lon: r6(c.lon) },
+      bbox: b ? { s: b.minlat, w: b.minlon, n: b.maxlat, e: b.maxlon } : null,
+      city: t['addr:city'] ?? t['addr:place'] ?? null,
+      website: t.website ?? t['contact:website'] ?? null,
+      holes: Number(t.holes ?? t['golf:holes'] ?? t['golf:course:holes']) || null,
+      par: Number(t.par ?? t['golf:par']) || null,
+      dist: haversine(player, c),
+    });
+  }
+  list.sort((a, b) => a.dist - b.dist);
+  const out = [];
+  for (const c of list) {
+    const dup = out.find((o) => o.name === c.name && haversine(o.center, c.center) < 1500);
+    if (dup) { dup.city ??= c.city; dup.website ??= c.website; dup.holes ??= c.holes; if (!dup.bbox) dup.bbox = c.bbox; continue; }
+    out.push(c);
+  }
+  return out;
+}
+
+/** Rechteck um einen Platz, mit Rand – damit am Umriss liegende Grüns/Bunker mitkommen. */
+export function paddedBox(course, marginM = 250) {
+  const b = course.bbox ?? { s: course.center.lat, w: course.center.lon, n: course.center.lat, e: course.center.lon };
+  const dLat = marginM / 111132;
+  const dLon = marginM / (111320 * Math.cos(rad(course.center.lat)));
+  const pad = course.bbox ? 1 : 6; // ohne Umriss: großzügig um den Mittelpunkt (~1,5 km)
+  return { s: (b.s - dLat * pad).toFixed(5), w: (b.w - dLon * pad).toFixed(5), n: (b.n + dLat * pad).toFixed(5), e: (b.e + dLon * pad).toFixed(5) };
 }
 
 const ENDPOINTS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
@@ -242,21 +296,40 @@ async function post(url, query, ms) {
   }
 }
 
-/** Lädt alle Golf-Daten im Umkreis von OpenStreetMap – mit Wiederholung und Ausweich-Server bei Überlastung. */
-export async function fetchOSM(position, onStatus = () => {}) {
-  // Auf ~100 m gerundet – reicht, um den Platz im Umkreis von 2,5 km zu finden.
-  const query = overpassQuery(position.lat.toFixed(3), position.lon.toFixed(3));
+/** Overpass-Abfrage mit Wiederholung und Ausweich-Server bei Überlastung. */
+async function overpass(query, onStatus = () => {}) {
   const attempts = [ENDPOINTS[0], ENDPOINTS[0], ENDPOINTS[1]];
   let lastError = 'Kartendienst nicht erreichbar.';
   for (let i = 0; i < attempts.length; i++) {
     if (i) { onStatus(i === 2 ? 'Versuche Ausweich-Server …' : 'Kartendienst ausgelastet – neuer Versuch …'); await new Promise((r) => setTimeout(r, 3000)); }
     try {
       const res = await post(attempts[i], query, 45000);
-      if (res.ok) return parseOSM(await res.json());
+      if (res.ok) {
+        const json = await res.json();
+        // Server-Zeitüberschreitung kommt als HTTP 200 mit leerer Liste und Hinweis.
+        if (json.remark && /timed out|runtime error|out of memory/i.test(json.remark) && !json.elements?.length) { lastError = 'Kartendienst hat zu lange gebraucht – bitte erneut versuchen.'; continue; }
+        return json;
+      }
       lastError = [429, 502, 503, 504].includes(res.status) ? 'Kartendienst gerade überlastet – bitte gleich noch einmal versuchen.' : `Kartendienst-Fehler (${res.status}).`;
     } catch (err) {
       lastError = err.name === 'AbortError' ? 'Zeitüberschreitung beim Kartendienst.' : 'Keine Internetverbindung zum Kartendienst.';
     }
   }
   throw new Error(lastError);
+}
+
+/** Lädt alle Golf-Daten im Umkreis von 2,5 km (Spieler steht auf dem Platz). */
+export async function fetchOSM(position, onStatus) {
+  // Auf ~100 m gerundet – reicht, um den Platz zu finden.
+  return parseOSM(await overpass(overpassQuery(position.lat.toFixed(3), position.lon.toFixed(3)), onStatus));
+}
+
+/** Plätze im Umkreis (Standort auf ~1 km gerundet). */
+export async function fetchNearby(position, radiusKm, onStatus) {
+  return parseNearby(await overpass(nearbyQuery(position.lat.toFixed(2), position.lon.toFixed(2), radiusKm), onStatus), position);
+}
+
+/** Platzdaten eines Platzes aus der Umkreissuche. */
+export async function fetchCourseArea(course, onStatus) {
+  return parseOSM(await overpass(areaQuery(paddedBox(course)), onStatus));
 }

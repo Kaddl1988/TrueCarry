@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { haversine, projector, greenDistances, reachCarry, pointInPolygon, hazardsAhead, parseOSM, courseChoices, buildCourse, centroid } from '../js/geo.js';
+import { haversine, projector, greenDistances, reachCarry, pointInPolygon, hazardsAhead, parseOSM, courseChoices, buildCourse, centroid, parseNearby, paddedBox } from '../js/geo.js';
 
 const P = { lat: 50, lon: 8 };
 const pr = projector(P);
@@ -83,4 +83,32 @@ test('OSM-Daten: Löcher je Platz, sortiert, Grün zugeordnet, Nachbarplatz getr
   assert.equal(course.holes[0].hcp, 7);
   assert.ok(near(course.holes[0].length, 350, 1));
   assert.equal(course.bunkers.length, 1);
+});
+
+test('Plätze in der Nähe: nach Entfernung sortiert, Mitte aus Umriss, Dubletten zusammengefasst', () => {
+  const bb = (lat, lon) => ({ minlat: lat - 0.005, minlon: lon - 0.008, maxlat: lat + 0.005, maxlon: lon + 0.008 });
+  const json = {
+    elements: [
+      { type: 'way', id: 1, bounds: bb(50.2, 8), tags: { leisure: 'golf_course', name: 'GC Fern', 'addr:city': 'Fernstadt' } },
+      { type: 'way', id: 2, bounds: bb(50.05, 8), tags: { leisure: 'golf_course', name: 'GC Nah', website: 'gc-nah.de' } },
+      // Gleicher Platz zusätzlich als Relation erfasst → nur einmal anzeigen, Infos zusammenführen
+      { type: 'relation', id: 3, center: { lat: 50.0505, lon: 8.0005 }, tags: { leisure: 'golf_course', name: 'GC Nah', 'addr:city': 'Nahdorf', holes: '18' } },
+      { type: 'way', id: 4, center: { lat: 50.1, lon: 8.1 }, tags: { leisure: 'golf_course' } },
+    ],
+  };
+  const list = parseNearby(json, P);
+  assert.deepEqual(list.map((c) => c.name), ['GC Nah', 'Golfplatz ohne Namen', 'GC Fern']);
+  assert.equal(list[0].city, 'Nahdorf');
+  assert.equal(list[0].holes, 18);
+  assert.equal(list[0].website, 'gc-nah.de');
+  assert.ok(near(list[0].dist, 5560, 30), `Distanz ${list[0].dist}`);
+  assert.ok(list[0].bbox);
+});
+
+test('Lade-Rechteck: Umriss plus Rand, ohne Umriss großzügig um die Mitte', () => {
+  const withBox = paddedBox({ center: { lat: 50, lon: 8 }, bbox: { s: 49.99, w: 7.99, n: 50.01, e: 8.01 } });
+  assert.ok(Number(withBox.s) < 49.99 && Number(withBox.n) > 50.01);
+  assert.ok(Number(withBox.s) > 49.985); // ~250 m Rand
+  const noBox = paddedBox({ center: { lat: 50, lon: 8 }, bbox: null });
+  assert.ok(Number(noBox.n) - Number(noBox.s) > 0.02); // ~1,5 km in jede Richtung
 });

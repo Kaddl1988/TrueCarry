@@ -33,7 +33,7 @@ Bei jedem Push laufen die Tests auf GitHub. Auf `main` wird die App danach autom
 | **Training** | 6 Kern-Drills, Tour-Routine (60 Min, automatischer Übergang), eigene Drills, 1-Tap-Logging per Zielgrafik, Steuerkreuz oder Tastatur, Auswertung mit Treffbild. Ein laufender Drill übersteht Neuladen und App-Wechsel. |
 | **Mein Bag** | 14 Schläger, Gapping-Balken und -Kurve, Lücken-Check mit distanzabhängiger Toleranz, Wedge-Matrix, CSV-Import von Launch-Monitoren, Carry-Verlauf je Schläger |
 | **Caddie** | Plays-Like aus Wind, Höhe, Platzhöhe und Temperatur; Wind-Faktor je Schläger; Wetter per Standort (Open-Meteo); Zielkorrektur bei Seitenwind |
-| **Platz-GPS** | Distanz zum Grün vorne/Mitte/hinten, Hindernisse (bis hin / darüber), Lochskizze mit Antippen für Layup-Distanzen, Loch automatisch per GPS, Schlaglänge messen, Schlägerempfehlung direkt aus der Distanz. Platzdaten aus OpenStreetMap, einmal geladen offline nutzbar |
+| **Platz-GPS** | Plätze in der Nähe per GPS suchen (10/25/50 km, mit Ort, Webseite, Route), Distanz zum Grün vorne/Mitte/hinten, Hindernisse (bis hin / darüber), Lochskizze mit Antippen für Layup-Distanzen, Loch automatisch per GPS, Schlaglänge messen, Schlägerempfehlung direkt aus der Distanz. Platzdaten aus OpenStreetMap, einmal geladen offline nutzbar |
 | **Trainer-Bericht** | Druckbare Seite bzw. PDF mit Bag, Lücken, Wedge-Matrix, Leistungs-Index und Einheiten |
 | **Einstellungen** | Meter/Yards, Licht-Modus, Backup herunterladen/einspielen, dauerhafter Speicher, Zurücksetzen |
 
@@ -45,7 +45,7 @@ Bei jedem Push laufen die Tests auf GitHub. Auf `main` wird die App danach autom
 
 - Alle Daten liegen nur im Browser des Geräts (localStorage). **Regelmäßig ein Backup herunterladen** (Einstellungen). Als installierte App bittet TrueCarry den Browser, die Daten dauerhaft zu behalten.
 - Keine externen Schriften oder Tracker. Systemschriften statt Google Fonts.
-- Externe Anfragen nur auf Knopfdruck: die Wetterabfrage (Standort auf ~1 km gerundet an [Open-Meteo](https://open-meteo.com)) und das Laden der Platzdaten (Standort auf ~100 m gerundet an den OpenStreetMap-Dienst Overpass).
+- Externe Anfragen nur auf Knopfdruck: die Wetterabfrage (Standort auf ~1 km gerundet an [Open-Meteo](https://open-meteo.com)) sowie die Platzsuche und das Laden der Platzdaten (Standort auf ~1 km bzw. ~100 m gerundet an den OpenStreetMap-Dienst Overpass).
 - Shot-Tracer-Videos bleiben auf dem Gerät (IndexedDB) und sind **nicht** im JSON-Backup enthalten – wichtige Clips exportieren.
 - Platzdaten © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/copyright), ODbL.
 

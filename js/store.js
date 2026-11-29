@@ -16,6 +16,7 @@ function defaults() {
     activeRoutine: null,
     lastBackup: null,
     course: null, // geladener Platz (OSM), offline nutzbar
+    nearby: null, // letzte Umkreissuche { at, radiusKm, items }
     round: { holeIdx: 0, auto: true, shotStart: null },
     gpsShots: [],
     caddie: { distance: 140, windSpeed: 10, windDir: 0, elevation: 0, altitude: 100, temp: 20, refAltitude: 100, shotBearing: null, weather: null },

@@ -756,3 +756,12 @@ kbd { display: inline-block; min-width: 22px; padding: 1px 6px; margin: 0 2px; b
 .hl-clips a { position: relative; width: 64px; aspect-ratio: 9 / 14; border-radius: 10px; overflow: hidden; }
 .hl-clips img { width: 100%; height: 100%; object-fit: cover; }
 .hl-clips span { position: absolute; inset: auto 0 0 0; font-size: 10px; font-weight: 800; color: #133B2A; background: var(--gold-2); text-align: center; }
+.seg-sm .seg-btn { padding: 6px 10px; min-height: 32px; font-size: 12px; }
+.nearby-list { list-style: none; margin: 12px 0 8px; padding: 0; display: grid; gap: 8px; }
+.nearby-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px; border: 1px solid var(--border); border-radius: 12px; }
+.nb-info { display: grid; min-width: 0; flex: 1 1 180px; }
+.nb-info small { color: var(--muted); }
+.nb-actions { display: flex; gap: 6px; align-items: center; }
+.off-course { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: rgba(255, 255, 255, .08); border-radius: 12px; padding: 12px; margin: 10px 0; font-size: 14px; }
+.off-course span { flex: 1 1 200px; }
+.off-course .btn-ghost { color: var(--hero-text); border-color: rgba(255, 255, 255, .3); }
