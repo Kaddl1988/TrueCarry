@@ -1,0 +1,10 @@
+{
+  "name": "TrueCarry – Golf Performance",
+  "short_name": "TrueCarry",
+  "start_url": "./#/home",
+  "display": "standalone",
+  "background_color": "#F7F5EE",
+  "theme_color": "#133B2A",
+  "lang": "de",
+  "icons": [{ "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
