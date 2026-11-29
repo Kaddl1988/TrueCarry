@@ -2,6 +2,11 @@
 import * as auth from '../auth.js';
 import * as sync from '../sync.js';
 import { esc, icon, toast, openModal } from '../ui.js';
+import { DEMO_ACCOUNTS } from '../demo-accounts.js';
+
+const demoBanner = () => (auth.isDemo()
+  ? `<p class="demo-banner">${icon('alert', 16)}<span><b>Demo-Modus ohne Backend:</b> Konten und Daten liegen nur in diesem Browser. Nicht für echte Daten verwenden.</span></p>`
+  : '');
 
 const dateTime = new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
@@ -36,6 +41,7 @@ export function render(root, params = []) {
         <h1>${title}</h1>
       </header>
       <div class="account-wrap">
+        ${demoBanner()}
         ${back ? `<a class="link back-link" href="${back}">${icon('back', 14)} Zurück</a>` : ''}
         ${body}
       </div>`;
@@ -96,8 +102,20 @@ export function render(root, params = []) {
         </form>
         <p class="center small">Noch kein Konto? <a class="link" href="#/account/register">Jetzt registrieren</a></p>
       </section>
+      ${auth.isDemo() ? `<section class="card demo-logins">
+        <h2>${icon('user', 18)} Test-Zugänge</h2>
+        <p class="muted small">Füllt das Formular mit einem der Test-Konten aus <code>js/demo-accounts.js</code>.</p>
+        <div class="btn-row">${DEMO_ACCOUNTS.map((a, i) => `<button class="btn btn-ghost btn-sm" type="button" data-demo-login="${i}">Als ${auth.ROLE_LABELS[a.role]} anmelden</button>`).join('')}</div>
+      </section>` : ''}
       <p class="muted small center">Ohne Konto bleibt alles nur auf diesem Gerät. Mit Konto hast du Bag und Training auf Handy, Tablet und Computer.</p>`);
     bindPwToggles();
+    root.querySelectorAll('[data-demo-login]').forEach((b) => b.addEventListener('click', () => {
+      const a = DEMO_ACCOUNTS[Number(b.dataset.demoLogin)];
+      const f = root.querySelector('#login');
+      f.querySelector('[name="email"]').value = a.email;
+      f.querySelector('[name="password"]').value = a.password;
+      f.requestSubmit();
+    }));
     handle(root.querySelector('#login'), async (v) => {
       const errs = { ...auth.validateEmail(v.email), ...(v.password ? {} : { password: 'Bitte gib dein Passwort ein.' }) };
       if (Object.keys(errs).length) { viewLogin(v, errs); return; }
@@ -164,7 +182,14 @@ export function render(root, params = []) {
           <p>Falls es ein Konto mit <b>${esc(v.email)}</b> gibt, haben wir dir gerade einen Link geschickt. Öffne ihn auf diesem oder einem anderen Gerät, um ein neues Passwort festzulegen.</p>
           <p class="muted small">Der Link ist eine Stunde gültig. Nichts angekommen? Spam-Ordner prüfen oder in ein paar Minuten erneut anfordern.</p>
           <a class="btn btn-ghost" href="#/account">Zur Anmeldung</a>
-        </section>`);
+        </section>
+        ${auth.isDemo() ? `<section class="card demo-logins">
+          <p class="small"><b>Demo-Modus:</b> Es wird keine echte E-Mail verschickt. Dieser Knopf macht dasselbe wie der Link in der E-Mail.</p>
+          <button class="btn btn-gold btn-sm" data-demo-recovery>Link aus der E-Mail öffnen</button>
+        </section>` : ''}`);
+      root.querySelector('[data-demo-recovery]')?.addEventListener('click', async () => {
+        try { await auth.openDemoRecovery(v.email); go('#/account/reset'); } catch (err) { toast(err.message, 'error'); }
+      });
     });
   }
 
@@ -201,7 +226,10 @@ export function render(root, params = []) {
   function viewProfile() {
     const user = auth.getUser();
     const md = user.user_metadata ?? {};
+    const role = auth.getRole(user);
     shell(`Hallo, ${esc(md.first_name || 'Golfer')}!`, `
+      <p class="role-line"><span class="badge ${role === 'admin' ? 'badge-gold' : ''}">${auth.ROLE_LABELS[role]}</span> <span class="muted small">${esc(user.email)}</span></p>
+      ${role === 'admin' ? `<a class="card admin-teaser" href="#/admin">${icon('gear', 22)}<span><strong>Verwaltung</strong><small>Konten, Rollen und Zugänge verwalten</small></span>${icon('chevron', 18)}</a>` : ''}
       <section class="card">
         <div class="card-head"><h2>${icon('check', 20)} Deine Daten in der Cloud</h2></div>
         <p class="sync-line" id="sync-line">${statusLine(sync.getStatus())}</p>

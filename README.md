@@ -35,16 +35,31 @@ Bei jedem Push laufen die Tests auf GitHub. Auf `main` wird die App danach autom
 | **Caddie** | Plays-Like aus Wind, Höhe, Platzhöhe und Temperatur; Wind-Faktor je Schläger; Wetter per Standort (Open-Meteo); Zielkorrektur bei Seitenwind |
 | **Platz-GPS** | Plätze in der Nähe per GPS suchen (10/25/50 km, mit Ort, Webseite, Route), Distanz zum Grün vorne/Mitte/hinten, Hindernisse (bis hin / darüber), Lochskizze mit Antippen für Layup-Distanzen, Loch automatisch per GPS, Schlaglänge messen, Schlägerempfehlung direkt aus der Distanz. Platzdaten aus OpenStreetMap, einmal geladen offline nutzbar |
 | **Trainer-Bericht** | Druckbare Seite bzw. PDF mit Bag, Lücken, Wedge-Matrix, Leistungs-Index und Einheiten |
-| **Konto** | Registrieren (Vorname, Nachname, E-Mail, Passwort), Anmelden, Passwort vergessen per E-Mail, Profil, Passwort ändern, Konto löschen. Automatischer Cloud-Sync der App-Daten (offline-first). Optional – braucht ein Supabase-Projekt |
+| **Konto** | Registrieren (Vorname, Nachname, E-Mail, Passwort), Anmelden, Passwort vergessen per E-Mail, Profil, Passwort ändern, Konto löschen. Rollen Mitglied/Admin mit Verwaltung. Automatischer Cloud-Sync der App-Daten (offline-first). Ohne Backend im Demo-Modus mit Test-Konten, mit Supabase echt |
 | **Einstellungen** | Meter/Yards, Licht-Modus, Backup herunterladen/einspielen, dauerhafter Speicher, Zurücksetzen |
 
 ### Tastatur im Drill
 
 `Leertaste` Treffer · `←` `→` links/rechts · `↑` lang · `↓` kurz · `⌫` rückgängig
 
+## Konten im Demo-Modus (ohne Backend)
+
+Solange in `js/config.js` kein Supabase-Projekt eingetragen ist, laufen Konten im **Demo-Modus**: Registrieren, Anmelden, Passwort vergessen, Rollen und Verwaltung funktionieren vollständig – aber alles liegt nur im Browser des jeweiligen Geräts (Passwörter als PBKDF2-Hash). Ideal zum Entwickeln und Testen, **nicht** für echte Nutzer.
+
+- **Test-Konten:** ein *Mitglied* und ein *Admin*, Zugangsdaten in [`js/demo-accounts.js`](js/demo-accounts.js). Auf der Anmeldeseite gibt es dafür die Knöpfe „Als Mitglied/Admin anmelden“.
+- **Rollen:** *Mitglied* nutzt die App mit eigenem Konto. *Admin* hat zusätzlich die **Verwaltung** (`#/admin`): Konten anlegen, Rolle ändern, sperren/entsperren, Passwort setzen, löschen. Der letzte Admin kann nicht entfernt, herabgestuft oder gesperrt werden.
+- **Passwort vergessen:** Statt einer E-Mail zeigt der Demo-Modus einen Knopf „Link aus der E-Mail öffnen“.
+- Jedes Konto hat eigene gesicherte Daten – beim Wechsel des Kontos auf einem Gerät fragt die App, welche Daten gelten sollen.
+
+Mit Supabase werden die Test-Konten nicht benutzt. Admin-Rechte vergibst du dort im SQL-Editor (die Rolle liegt in `app_metadata`, die Nutzer selbst nicht ändern können):
+
+```sql
+update auth.users set raw_app_meta_data = raw_app_meta_data || '{"role":"admin"}' where email = 'deine@adresse.de';
+```
+
 ## Konto & Cloud-Sync einrichten
 
-Ohne Einrichtung läuft TrueCarry komplett lokal. Mit einem kostenlosen Supabase-Projekt gibt es Konten (Vorname, Nachname, E-Mail, Passwort), „Passwort vergessen“ per E-Mail und die eigenen Daten auf allen Geräten.
+Ohne Einrichtung laufen Konten im Demo-Modus (siehe oben). Mit einem kostenlosen Supabase-Projekt gibt es echte Konten (Vorname, Nachname, E-Mail, Passwort), „Passwort vergessen“ per E-Mail und die eigenen Daten auf allen Geräten.
 
 1. **Projekt anlegen:** Auf [supabase.com](https://supabase.com) registrieren → *New project* → Region **Central EU (Frankfurt)** wählen (DSGVO). Das Datenbank-Passwort sicher verwahren – es gehört **nicht** in die App.
 2. **Datenbank vorbereiten:** *SQL Editor* → *New query* → Inhalt von [`supabase/setup.sql`](supabase/setup.sql) einfügen → *Run*. Das legt die Tabelle `user_data` an, schaltet die Zugriffsregeln (Row Level Security) ein und erstellt die Funktion zum Konto-Löschen.
@@ -87,6 +102,8 @@ js/settings.js   Einstellungen
 js/config.js     Supabase-Verbindung (öffentliche Werte)
 js/auth.js       Konto: Registrieren, Login, Passwort vergessen
 js/sync.js       Cloud-Sync der App-Daten
+js/local-auth.js Demo-Backend ohne Server (Konten, Rollen, Verwaltung im Browser)
+js/demo-accounts.js  Test-Konten Mitglied & Admin
 supabase/        Datenbank-Skript (Tabelle, Zugriffsregeln, Konto löschen)
 js/data.js       Standard-Bag, Drill-Bibliothek, Routinen
 js/drills.js     Eingebaute + eigene Drills
@@ -96,7 +113,7 @@ js/analytics.js  Form-Quote, Leistungs-Index, Schwächen-Radar
 js/target.js     Zielgrafiken + Treffer-Klassifikation
 js/geo.js        GPS-Rechnung, OSM-Platzdaten (Overpass)
 js/tracer/       Tracer-Geometrie & Kurven-Erkennung, Video/Tracking/Export, Clip-Archiv
-js/views/*.js    Home, Shot-Tracer, Training, Bag, Caddie, Platz-GPS, Trainer-Bericht, Konto
+js/views/*.js    Home, Shot-Tracer, Training, Bag, Caddie, Platz-GPS, Trainer-Bericht, Konto, Verwaltung
 tests/*.test.js  Unit-Tests (node --test)
 ```
 

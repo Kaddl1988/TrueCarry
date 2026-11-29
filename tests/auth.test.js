@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { validateRegistration, validatePassword, validateEmail, friendlyError, parseAuthHash, isConfigured } from '../js/auth.js';
+import { validateRegistration, validatePassword, validateEmail, friendlyError, parseAuthHash, isConfigured, isDemo } from '../js/auth.js';
 import { decideFirstSync, syncable, isPristine } from '../js/sync.js';
 import { defaultBag } from '../js/data.js';
 
@@ -45,8 +45,9 @@ test('Link aus E-Mail wird erkannt (Passwort zurücksetzen, Fehler), normale Rou
   assert.equal(parseAuthHash('#/caddie/gps'), null);
 });
 
-test('Ohne Konfiguration ist das Konto aus (App läuft lokal)', () => {
-  assert.equal(isConfigured(), false);
+test('Ohne Backend-Konfiguration laufen Konten im lokalen Demo-Modus', () => {
+  assert.equal(isConfigured(), true);
+  assert.equal(isDemo(), true);
 });
 
 test('Erster Abgleich: richtige Entscheidung je nach Lage', () => {

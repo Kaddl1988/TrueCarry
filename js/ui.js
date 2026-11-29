@@ -73,6 +73,7 @@ export function openModal({ title, body, onMount }) {
 }
 
 export function toast(message, kind = 'info') {
+  document.querySelectorAll('.toast').forEach((t) => t.remove()); // nie übereinander
   const el = document.createElement('div');
   el.className = `toast toast-${kind}`;
   el.setAttribute('role', 'status');

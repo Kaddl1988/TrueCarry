@@ -10,6 +10,7 @@ import * as bag from './views/bag.js';
 import * as caddie from './views/caddie.js';
 import * as report from './views/report.js';
 import * as account from './views/account.js';
+import * as admin from './views/admin.js';
 import * as auth from './auth.js';
 import * as sync from './sync.js';
 
@@ -20,7 +21,7 @@ const NAV = [
   { id: 'bag', label: 'Mein Bag', icon: 'bag' },
   { id: 'caddie', label: 'Caddie', icon: 'caddie' },
 ];
-const VIEWS = { home, tracer, training, bag, caddie, report, account };
+const VIEWS = { home, tracer, training, bag, caddie, report, account, admin };
 let cleanup = null;
 
 function currentTheme() {
@@ -47,6 +48,7 @@ function renderNav() {
     </a>
     <nav class="side-nav" aria-label="Hauptnavigation">${links('side-link')}</nav>
     <div class="side-actions">
+      <a class="theme-toggle account-link" href="#/admin" data-nav="admin" data-admin-only hidden>${icon('gear', 18)}<span>Verwaltung</span></a>
       <a class="theme-toggle account-link" href="#/account" data-nav="account">${icon('user', 18)}<span data-account-label>Anmelden</span></a>
       <button class="theme-toggle" type="button" data-action="toggle-theme"></button>
       <button class="theme-toggle" type="button" data-action="settings">${icon('gear', 18)}<span>Einstellungen</span></button>
@@ -64,6 +66,7 @@ function updateAccountNav() {
   const first = user?.user_metadata?.first_name;
   document.querySelectorAll('[data-account-label]').forEach((el) => { el.textContent = user ? (first || 'Mein Konto') : 'Anmelden'; });
   document.querySelector('.top-actions [data-nav="account"]')?.setAttribute('aria-label', user ? `Konto von ${first ?? 'dir'}` : 'Anmelden');
+  document.querySelectorAll('[data-admin-only]').forEach((el) => { el.hidden = !(user && auth.isAdmin(user)); });
   document.querySelector('.side-foot').textContent = user ? 'Offline verfügbar · mit Konto synchronisiert' : 'Offline verfügbar · Daten auf diesem Gerät';
 }
 
@@ -121,7 +124,7 @@ function route() {
     a.classList.toggle('is-active', active);
     if (active) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
-  const label = name === 'report' ? 'Trainer-Bericht' : name === 'account' ? 'Konto' : NAV.find((n) => n.id === name)?.label;
+  const label = name === 'report' ? 'Trainer-Bericht' : name === 'account' ? 'Konto' : name === 'admin' ? 'Verwaltung' : NAV.find((n) => n.id === name)?.label;
   document.title = name === 'home' ? 'TrueCarry' : `${label} · TrueCarry`;
   window.scrollTo(0, 0);
 }

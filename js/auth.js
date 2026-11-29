@@ -9,14 +9,20 @@ let clientPromise = null;
 let session = null;
 const listeners = new Set();
 
-export const isConfigured = () => Boolean(client) || Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+/** Konten sind immer verfügbar: mit Supabase echt, sonst im lokalen Demo-Modus. */
+export const isConfigured = () => true;
+/** Demo-Modus: kein Backend eingetragen → Konten nur lokal im Browser (zum Testen). */
+export const isDemo = () => (client ? Boolean(client.demo) : !(SUPABASE_URL && SUPABASE_ANON_KEY));
 
 /** Für Tests: eigenen (Fake-)Client einsetzen. */
 export function _setClient(c) { client = c; clientPromise = Promise.resolve(c); }
 
 export async function getClient() {
   if (client) return client;
-  if (!isConfigured()) throw new Error('Das Konto ist noch nicht eingerichtet.');
+  if (!(SUPABASE_URL && SUPABASE_ANON_KEY)) {
+    clientPromise ??= import('./local-auth.js').then((m) => { client = m.createLocalClient(); return client; });
+    return clientPromise;
+  }
   clientPromise ??= import(/* @vite-ignore */ CDN).then(({ createClient }) => {
     client = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
       // „implicit“: Links aus E-Mails funktionieren auch auf einem anderen Gerät als dem, auf dem sie angefordert wurden.
@@ -55,6 +61,20 @@ export function init() {
 }
 
 export const appUrl = () => `${location.origin}${location.pathname}`;
+/** Rolle aus app_metadata (vom Nutzer nicht änderbar). Standard: Mitglied. */
+export const getRole = (user = getUser()) => (user?.app_metadata?.role === 'admin' ? 'admin' : 'member');
+export const isAdmin = (user = getUser()) => getRole(user) === 'admin';
+export const ROLE_LABELS = { member: 'Mitglied', admin: 'Admin' };
+
+/** Verwaltungs-Funktionen (nur Demo-Modus; bei Supabase im Dashboard). */
+export async function adminApi() {
+  const c = await getClient();
+  return c.admin ?? null;
+}
+
+/** Demo-Modus: öffnet den „Link aus der E-Mail“ zum Zurücksetzen direkt. */
+export const openDemoRecovery = (email) => run((c) => c.openRecovery(email));
+
 export const fullName = (user) => [user?.user_metadata?.first_name, user?.user_metadata?.last_name].filter(Boolean).join(' ');
 
 /* ---------- Eingaben prüfen (rein, testbar) ---------- */
@@ -85,7 +105,11 @@ export const validateEmail = (email) => (EMAIL_RE.test(email?.trim() ?? '') ? {}
 
 /** Supabase-Fehlermeldungen → verständliches Deutsch. */
 export function friendlyError(err) {
-  const m = `${err?.message ?? err ?? ''}`.toLowerCase();
+  const raw = `${err?.message ?? err ?? ''}`;
+  // Eigene deutsche Meldungen (Demo-Backend, Verwaltung) unverändert durchreichen.
+  if (/Admin|gesperrt|Konto nicht gefunden|eigenes Konto|Unbekannte Rolle|schon ein Konto/.test(raw)) return raw;
+  const m = raw.toLowerCase();
+  if (m.includes('account disabled')) return 'Dieses Konto ist gesperrt. Wende dich an einen Admin.';
   if (m.includes('invalid login credentials')) return 'E-Mail oder Passwort ist falsch.';
   if (m.includes('already registered') || m.includes('already been registered')) return 'Für diese E-Mail gibt es schon ein Konto. Melde dich an oder setze dein Passwort zurück.';
   if (m.includes('email not confirmed')) return 'Bitte bestätige zuerst deine E-Mail-Adresse – der Link steht in der Willkommens-Mail.';
