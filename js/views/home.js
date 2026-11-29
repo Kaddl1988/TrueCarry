@@ -1,9 +1,14 @@
 // Home – Clubhouse-Dashboard.
 import * as store from '../store.js';
-import { CATEGORIES, DRILLS } from '../data.js';
+import { CATEGORIES } from '../data.js';
+import { allDrills, findDrill } from '../drills.js';
 import { analyzeGaps } from '../calc.js';
 import { formQuote, weaknessRadar, radarSvg, suggestDrill } from '../analytics.js';
+import { downloadBackup } from '../settings.js';
+import { resumeBanners } from './training.js';
 import { esc, icon, signed } from '../ui.js';
+
+const DAY = 864e5;
 
 function greeting() {
   const h = new Date().getHours();
@@ -23,12 +28,15 @@ export function render(root) {
   const deltaText = form.delta == null
     ? (form.total ? `${form.hits} von ${form.total} Schlägen im Ziel` : 'Starte eine Einheit, um deine Form zu messen.')
     : `${signed(form.delta)} Prozentpunkte zur Vorwoche`;
+  const needsBackup = s.sessions.length >= 3 && (!s.lastBackup || Date.now() - s.lastBackup > 30 * DAY);
 
   root.innerHTML = `
     <header class="page-head">
       <p class="eyebrow">Clubhouse · ${dateFmt.format(new Date())}</p>
       <h1>${greeting()}.</h1>
     </header>
+
+    ${resumeBanners()}
 
     <section class="hero" aria-label="Form-Quote">
       <div class="hero-main">
@@ -37,15 +45,17 @@ export function render(root) {
         <p class="hero-sub">${esc(deltaText)}</p>
       </div>
       <dl class="hero-stats">
+        <div><dt>Index</dt><dd>${form.index ?? '–'}</dd></div>
         <div><dt>Einheiten</dt><dd>${form.sessions}</dd></div>
         <div><dt>Schläge</dt><dd>${form.total}</dd></div>
-        <div><dt>Schläger</dt><dd>${s.clubs.length}<small>/14</small></dd></div>
       </dl>
     </section>
 
+    ${needsBackup ? `<div class="notice">${icon('alert', 18)}<span>Deine Daten liegen nur auf diesem Gerät. ${s.lastBackup ? 'Dein letztes Backup ist über 30 Tage alt.' : 'Du hast noch kein Backup erstellt.'}</span><button class="btn btn-sm btn-primary" data-action="backup">${icon('download', 14)} Backup</button></div>` : ''}
+
     <nav class="quick-grid" aria-label="Schnellstart">
       <a class="quick" href="#/tracer">${icon('tracer', 26)}<span><strong>Shot-Tracer</strong><small>Ballflug sichtbar machen</small></span>${icon('chevron', 18)}</a>
-      <a class="quick" href="#/training">${icon('flag', 26)}<span><strong>Range-Training</strong><small>${DRILLS.length} Drills mit Zielzonen</small></span>${icon('chevron', 18)}</a>
+      <a class="quick" href="#/training">${icon('flag', 26)}<span><strong>Range-Training</strong><small>${allDrills().length} Drills mit Zielzonen</small></span>${icon('chevron', 18)}</a>
       <a class="quick" href="#/caddie">${icon('caddie', 26)}<span><strong>Caddie</strong><small>Plays-Like & Schlägerwahl</small></span>${icon('chevron', 18)}</a>
     </nav>
 
@@ -59,7 +69,7 @@ export function render(root) {
         <a class="btn btn-gold" href="#/training/run/${sug.drill.id}">${icon('play', 16)} Drill starten</a>
       </section>
       <section class="card">
-        <div class="card-head"><h2>Schwächen-Radar</h2><span class="muted small">Trefferquote · 4 Wochen</span></div>
+        <div class="card-head"><h2>Schwächen-Radar</h2><span class="muted small">Index · 4 Wochen</span></div>
         ${radarSvg(radar)}
       </section>
     </div>
@@ -75,9 +85,8 @@ export function render(root) {
         <div class="card-head"><h2>Letzte Einheiten</h2><a class="link" href="#/training">Alle ${icon('chevron', 14)}</a></div>
         ${recent.length
           ? `<ul class="session-list">${recent.map((x) => {
-              const d = DRILLS.find((dd) => dd.id === x.drillId);
               const r = x.total ? Math.round((x.hits / x.total) * 100) : 0;
-              return `<li><a href="#/training/session/${x.id}"><span class="sl-date">${shortDate.format(x.date)}</span><span class="sl-name">${esc(d?.name ?? 'Drill')}</span><span class="sl-rate">${r} %</span></a></li>`;
+              return `<li><a href="#/training/session/${x.id}"><span class="sl-date">${shortDate.format(x.date)}</span><span class="sl-name">${esc(findDrill(x.drillId)?.name ?? x.drillName ?? 'Drill')}</span><span class="sl-rate">${r} %</span></a></li>`;
             }).join('')}</ul>`
           : `<p class="muted">Noch keine Einheiten gespeichert.</p>`}
       </section>
@@ -96,4 +105,8 @@ export function render(root) {
         <circle cx="196" cy="64" r="5" fill="#D4AF37"/>
       </svg>
     </section>`;
+
+  root.onclick = (e) => {
+    if (e.target.closest('[data-action="backup"]')) { downloadBackup(); render(root); }
+  };
 }

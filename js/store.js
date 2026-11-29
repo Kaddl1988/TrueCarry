@@ -1,23 +1,36 @@
-// Offline-first Zustand: alles liegt lokal (localStorage). Sync folgt in späteren Phasen.
+// Offline-first Zustand: alles liegt lokal (localStorage). Backup per JSON-Export in den Einstellungen.
 import { defaultBag } from './data.js';
 
 const KEY = 'truecarry.v1';
 let state = null;
 
-function fresh() {
+function defaults() {
   return {
     version: 1,
     theme: null, // null = Systemeinstellung, sonst 'daylight' | 'indoor'
+    unit: 'm', // 'm' | 'yd'
     clubs: defaultBag(),
     sessions: [],
-    caddie: { distance: 140, windSpeed: 10, windDir: 0, elevation: 0, altitude: 100, temp: 20, refAltitude: 100 },
+    customDrills: [],
+    activeRun: null, // laufender Drill – übersteht Neuladen der Seite
+    activeRoutine: null,
+    lastBackup: null,
+    caddie: { distance: 140, windSpeed: 10, windDir: 0, elevation: 0, altitude: 100, temp: 20, refAltitude: 100, shotBearing: null, weather: null },
   };
 }
 
+function normalize(s) {
+  const base = defaults();
+  const out = { ...base, ...s };
+  out.caddie = { ...base.caddie, ...(s.caddie ?? {}) };
+  for (const k of ['clubs', 'sessions', 'customDrills']) if (!Array.isArray(out[k])) out[k] = base[k];
+  return out;
+}
+
 export function load() {
-  try { state = JSON.parse(localStorage.getItem(KEY)); } catch { state = null; }
-  if (!state || state.version !== 1) state = fresh();
-  state.caddie = { ...fresh().caddie, ...state.caddie };
+  let raw = null;
+  try { raw = JSON.parse(localStorage.getItem(KEY)); } catch { raw = null; }
+  state = raw && raw.version === 1 ? normalize(raw) : defaults();
   return state;
 }
 
@@ -33,6 +46,22 @@ export function update(fn) {
 }
 
 export function resetAll() {
-  state = fresh();
+  state = { ...defaults(), theme: state?.theme ?? null, unit: state?.unit ?? 'm' };
   save();
+}
+
+/** Backup als JSON-Text. */
+export function exportJSON() {
+  return JSON.stringify({ app: 'TrueCarry', exportedAt: new Date().toISOString(), data: state }, null, 2);
+}
+
+/** Backup einspielen. Wirft einen Fehler mit deutscher Meldung, wenn die Datei nicht passt. */
+export function importJSON(text) {
+  let parsed;
+  try { parsed = JSON.parse(text); } catch { throw new Error('Die Datei ist kein gültiges JSON.'); }
+  const data = parsed?.app === 'TrueCarry' ? parsed.data : parsed;
+  if (!data || data.version !== 1 || !Array.isArray(data.clubs)) throw new Error('Das ist kein TrueCarry-Backup.');
+  state = normalize(data);
+  save();
+  return state;
 }

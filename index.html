@@ -9,15 +9,15 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/icon.svg">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
   <div class="app">
     <aside class="sidebar" id="sidebar"></aside>
-    <button class="theme-fab" type="button" data-action="toggle-theme"></button>
+    <div class="top-actions">
+      <button class="fab" type="button" data-action="toggle-theme"></button>
+      <button class="fab" type="button" data-action="settings" aria-label="Einstellungen"></button>
+    </div>
     <main id="view" class="view" tabindex="-1"></main>
     <nav class="tabbar" id="tabbar" aria-label="Hauptnavigation"></nav>
   </div>

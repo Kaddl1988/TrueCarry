@@ -1,11 +1,14 @@
-// App-Shell: Navigation, Hash-Router, Licht-Modi, Service Worker.
+// App-Shell: Navigation, Hash-Router, Licht-Modi, Einstellungen, Service Worker.
 import * as store from './store.js';
 import { icon } from './ui.js';
+import { setUnit } from './units.js';
+import { openSettings, requestPersistence } from './settings.js';
 import * as home from './views/home.js';
 import * as tracer from './views/tracer.js';
 import * as training from './views/training.js';
 import * as bag from './views/bag.js';
 import * as caddie from './views/caddie.js';
+import * as report from './views/report.js';
 
 const NAV = [
   { id: 'home', label: 'Home', icon: 'home' },
@@ -14,7 +17,7 @@ const NAV = [
   { id: 'bag', label: 'Mein Bag', icon: 'bag' },
   { id: 'caddie', label: 'Caddie', icon: 'caddie' },
 ];
-const VIEWS = { home, tracer, training, bag, caddie };
+const VIEWS = { home, tracer, training, bag, caddie, report };
 let cleanup = null;
 
 function currentTheme() {
@@ -40,9 +43,13 @@ function renderNav() {
       <span><strong>TrueCarry</strong><small>Golf Performance</small></span>
     </a>
     <nav class="side-nav" aria-label="Hauptnavigation">${links('side-link')}</nav>
-    <button class="theme-toggle" type="button" data-action="toggle-theme"></button>
+    <div class="side-actions">
+      <button class="theme-toggle" type="button" data-action="toggle-theme"></button>
+      <button class="theme-toggle" type="button" data-action="settings">${icon('gear', 18)}<span>Einstellungen</span></button>
+    </div>
     <p class="side-foot">Phase 1 · MVP · Offline verfügbar</p>`;
   document.getElementById('tabbar').innerHTML = links('tab-link');
+  document.querySelector('.top-actions [data-action="settings"]').innerHTML = icon('gear', 20);
 }
 
 function route() {
@@ -59,9 +66,15 @@ function route() {
     a.classList.toggle('is-active', active);
     if (active) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
-  const label = NAV.find((n) => n.id === name)?.label;
+  const label = name === 'report' ? 'Trainer-Bericht' : NAV.find((n) => n.id === name)?.label;
   document.title = name === 'home' ? 'TrueCarry' : `${label} · TrueCarry`;
   window.scrollTo(0, 0);
+}
+
+function onSettingsChange() {
+  setUnit(store.get().unit);
+  applyTheme();
+  route();
 }
 
 document.addEventListener('click', (e) => {
@@ -69,13 +82,18 @@ document.addEventListener('click', (e) => {
     store.update((s) => { s.theme = currentTheme() === 'indoor' ? 'daylight' : 'indoor'; });
     applyTheme();
   }
+  if (e.target.closest('[data-action="settings"]')) openSettings({ onChange: onSettingsChange });
 });
 
 store.load();
+setUnit(store.get().unit);
 renderNav();
 applyTheme();
 route();
 window.addEventListener('hashchange', route);
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
+
+// Als installierte App: Browser bitten, die Daten dauerhaft zu behalten (ohne Nachfrage-Dialog im normalen Tab).
+if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) requestPersistence().catch(() => {});
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

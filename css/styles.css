@@ -2,8 +2,9 @@
 *, *::before, *::after { box-sizing: border-box; }
 
 :root {
-  --font-ui: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-display: 'Cormorant Garamond', 'Iowan Old Style', Georgia, serif;
+  /* Systemschriften: keine externen Anfragen (DSGVO), sofort offline verfügbar */
+  --font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', 'URW Palladio L', Georgia, serif;
   --radius: 18px;
   --radius-sm: 11px;
   --tab-h: 66px;
@@ -84,7 +85,7 @@ h1 { font: 700 clamp(30px, 6vw, 42px)/1.05 var(--font-display); letter-spacing: 
 h2 { font-size: 17px; font-weight: 700; letter-spacing: -.01em; display: flex; align-items: center; gap: 8px; }
 h3 { font-size: 16px; font-weight: 700; }
 p { margin: 0 0 10px; }
-/* Cormorant nutzt Mediävalziffern – für Distanzen immer Versalziffern */
+/* Manche Serifenschriften nutzen Mediävalziffern – für Distanzen immer Versalziffern */
 h1, h2, .hero-num, .big-value, .rec-club, .step-count b, .modal-head h2 { font-variant-numeric: lining-nums tabular-nums; }
 :focus-visible { outline: 3px solid var(--accent-fill); outline-offset: 2px; border-radius: 6px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -131,7 +132,8 @@ h1, h2, .hero-num, .big-value, .rec-club, .step-count b, .modal-head h2 { font-v
   .side-link { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 12px; text-decoration: none; color: var(--hero-muted); font-weight: 600; transition: background .15s, color .15s; }
   .side-link:hover { background: rgba(255, 255, 255, .06); color: var(--hero-text); }
   .side-link.is-active { background: rgba(229, 193, 88, .14); color: var(--gold-2); }
-  .theme-toggle { margin-top: auto; display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .14); background: transparent; color: var(--hero-text); cursor: pointer; font-weight: 600; font-size: 14px; position: relative; }
+  .side-actions { margin-top: auto; display: grid; gap: 8px; position: relative; }
+  .theme-toggle { display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .14); background: transparent; color: var(--hero-text); cursor: pointer; font-weight: 600; font-size: 14px; position: relative; }
   .theme-toggle:hover { border-color: var(--gold-2); }
   .side-foot { color: var(--hero-muted); font-size: 11px; padding: 10px 14px 0; margin: 0; position: relative; }
   .tabbar { display: none; }
@@ -140,11 +142,15 @@ h1, h2, .hero-num, .big-value, .rec-club, .step-count b, .modal-head h2 { font-v
 @media (min-width: 1500px) { .view { margin-left: calc(248px + (100vw - 248px - 1240px) / 2); } }
 
 /* Mobile: Licht-Modus-Schalter oben rechts */
-.theme-fab { position: absolute; top: 16px; right: 16px; z-index: 5; display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; box-shadow: var(--shadow); }
-.theme-fab span { display: none; }
-@media (min-width: 960px) { .theme-fab { display: none; } }
+.top-actions { position: absolute; top: 16px; right: 16px; z-index: 5; display: flex; gap: 8px; }
+.fab { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; box-shadow: var(--shadow); }
+.fab span { display: none; }
+@media (min-width: 960px) { .top-actions { display: none; } }
 @media (max-width: 959px) {
-  .page-head { padding-right: 52px; position: relative; }
+  .page-head { padding-right: 104px; position: relative; }
+  .page-head-row { padding-right: 0; padding-top: 52px; }
+  .run-head { padding-right: 104px; }
+  .report-actions { padding-right: 104px; }
 }
 
 /* ---------- Layout helpers ---------- */
@@ -539,4 +545,95 @@ textarea { resize: vertical; font-family: ui-monospace, Consolas, monospace; fon
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ---------- Ergänzungen: Fortsetzen, Hinweise, Routinen ---------- */
+.resume, .notice { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: var(--radius); margin-bottom: 16px; text-decoration: none; }
+.resume { background: var(--accent-fill); color: #133B2A; box-shadow: var(--shadow); }
+.resume span { flex: 1; display: grid; }
+.resume small { font-size: 13px; opacity: .85; }
+.notice { background: var(--warn-bg); color: var(--warn); font-weight: 600; font-size: 14px; flex-wrap: wrap; }
+.notice span { flex: 1; min-width: 200px; }
+.routine-card { display: flex; flex-direction: column; gap: 4px; border-color: var(--accent-fill); }
+.routine-card h3 { font-size: 18px; margin-top: 6px; }
+.routine-card .btn { align-self: flex-start; margin-top: 8px; }
+.routine-steps { margin: 4px 0 0; padding-left: 20px; font-size: 14px; display: grid; gap: 2px; }
+.routine-list { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 8px; }
+.routine-list li { display: grid; grid-template-columns: 34px 1fr auto; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); }
+.routine-list small { display: block; color: var(--muted); font-size: 12px; }
+.rl-mark { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--surface-2); font-weight: 800; font-size: 13px; }
+.rl-done .rl-mark { background: var(--ok); color: #fff; }
+.rl-next { border-color: var(--accent-fill) !important; }
+.rl-next .rl-mark { background: var(--accent-fill); color: #133B2A; }
+.rl-val { font-weight: 700; font-variant-numeric: tabular-nums; font-size: 14px; }
+.rl-pending { opacity: .65; }
+
+.radar-ref { stroke: var(--accent-fill); stroke-dasharray: 4 4; stroke-width: 1.5; }
+.radar-legend { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 12px; color: var(--muted); margin: 4px 0 8px; }
+.radar-legend i { width: 22px; border-top: 2px dashed var(--accent-fill); }
+
+/* Eigene Drills */
+.step-row { display: grid; grid-template-columns: 1.4fr 1fr 70px 40px; gap: 6px; margin-bottom: 6px; align-items: center; }
+.step-row .icon-btn { width: 40px; height: 40px; }
+.step-row[hidden], .balls-input[hidden] { display: none; }
+@media (max-width: 520px) { .step-row { grid-template-columns: 1fr 70px 40px; } .step-row [name="sub"] { display: none; } }
+.mode { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; display: grid; gap: 8px; }
+.mode legend { font-size: 13px; font-weight: 600; color: var(--muted); padding: 0 4px; }
+.mode label { display: flex !important; align-items: center; gap: 8px; color: var(--text) !important; font-weight: 500 !important; flex-wrap: wrap; }
+.inline-num { width: 70px !important; min-height: 36px !important; padding: 4px 8px !important; }
+
+/* Einstellungen */
+.settings { display: grid; gap: 22px; }
+.settings h3 { margin-bottom: 8px; font-size: 15px; }
+.settings .seg { flex-wrap: wrap; border-radius: 16px; }
+.settings label.btn { cursor: pointer; }
+
+/* Wetter */
+.weather { margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+.weather-line { display: flex; gap: 8px; align-items: flex-start; flex-wrap: wrap; font-size: 14px; }
+.weather-line > span { flex: 1; min-width: 200px; }
+.bearing .chip { min-width: 46px; }
+
+/* Verlauf */
+.trend { font-size: 12px; font-weight: 700; margin-left: 4px; white-space: nowrap; }
+.spark { width: 100%; max-width: 320px; margin-bottom: 8px; }
+.history-list { list-style: none; margin: 0; padding: 0; font-size: 13px; }
+.history-list li { display: grid; grid-template-columns: 70px 1fr auto; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--border); }
+.history-list li span:first-child { color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* Tastatur */
+.kbd-hint { margin: -6px 0 0; }
+kbd { display: inline-block; min-width: 22px; padding: 1px 6px; margin: 0 2px; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 6px; background: var(--surface); font: 600 11px/1.6 var(--font-ui); text-align: center; color: var(--text); }
+@media (hover: none) { .kbd-hint { display: none; } }
+.pad-btn.is-pressed { animation: press .25s ease-out; }
+@keyframes press { from { transform: scale(.93); box-shadow: 0 0 0 4px var(--accent-fill); } }
+.view:focus-visible { outline: none; }
+
+/* ---------- Trainer-Bericht ---------- */
+.report-actions { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+.report { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; box-shadow: var(--shadow); }
+.report-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; border-bottom: 2px solid var(--accent-fill); padding-bottom: 14px; margin-bottom: 20px; }
+.report-meta { color: var(--muted); font-size: 13px; text-align: right; margin: 0; }
+.report-sec { margin-bottom: 22px; break-inside: avoid; min-width: 0; }
+@media (max-width: 600px) { .report { padding: 18px 14px; } }
+.report-sec h2 { margin-bottom: 10px; }
+.report-sec ul { margin: 0; padding-left: 18px; }
+.report-cols { display: grid; gap: 20px; }
+@media (min-width: 820px) { .report-cols { grid-template-columns: 1fr 1fr; } }
+.report-table td, .report-table th { white-space: nowrap; }
+.report .radar { max-width: 300px; }
+.report-note-print { display: none; }
+
+@media print {
+  @page { margin: 14mm; }
+  :root, :root[data-theme] { --bg: #fff; --surface: #fff; --surface-2: #f2f2f2; --surface-3: #e5e5e5; --text: #111; --muted: #555; --border: #ccc; --accent: #7a5d00; --accent-fill: #b8952a; --shadow: none; }
+  body { background: #fff; font-size: 11pt; }
+  .sidebar, .tabbar, .top-actions, .no-print, .toast, #modal-root { display: none !important; }
+  .view { margin: 0 !important; padding: 0 !important; max-width: none; }
+  .report { border: none; padding: 0; box-shadow: none; }
+  .report-cols { grid-template-columns: 1fr 1fr; }
+  .report-note { display: none; }
+  .report-note-print { display: block; min-height: 60px; border: 1px solid #ccc; border-radius: 6px; padding: 8px; }
+  .data-table { font-size: 9pt; }
+  .data-table th, .data-table td { padding: 4px 6px; }
 }

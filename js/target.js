@@ -49,7 +49,7 @@ export function targetSvg(type, shots = [], { interactive = false, highlightLast
     return `<circle cx="${150 + s.x * 150}" cy="${150 + s.y * 150}" r="${last ? 8 : 6}" class="dot ${s.result === 'hit' ? 'dot-hit' : 'dot-miss'}${last ? ' dot-last' : ''}"/>`;
   }).join('');
   return `<svg viewBox="0 0 300 300"${slice ? ' preserveAspectRatio="xMidYMid slice"' : ''} class="target${interactive ? ' is-interactive' : ''}" data-target="${type}"
-    ${interactive ? 'role="button" tabindex="0"' : 'role="img"'} aria-label="${label}">
+    role="img" aria-label="${label}">
     ${background(type)}${labels(type)}<g class="dots">${dots}</g></svg>`;
 }
 

@@ -1,10 +1,12 @@
 {
   "name": "truecarry",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "TrueCarry – Performance-Training, Bag-Gapping & digitaler Caddie (Phase 1 MVP, PWA)",
+  "description": "TrueCarry – Performance-Training, Bag-Gapping & digitaler Caddie (PWA)",
   "type": "module",
+  "engines": { "node": ">=20" },
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "node --test"
   }
 }

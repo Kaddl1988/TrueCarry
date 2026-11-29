@@ -1,3 +1,5 @@
+import { fmt } from './units.js';
+
 // Stammdaten: Standard-Bag, Drill-Bibliothek, Zielgrafik-Konfiguration.
 
 export const CLUB_TYPES = {
@@ -57,6 +59,7 @@ export const TARGETS = {
   hole: { r: 24, hitLabel: 'Gelocht', axes: 'both' },
   lag: { r: 56, hitLabel: 'In Zone', axes: 'both' },
 };
+export const TARGET_LABELS = { green: 'Grün mit Fahne', fairway: 'Fairway-Korridor', hole: 'Loch (Putting)', lag: 'Lag-Zone (1 m)' };
 
 export const RESULT_LABELS = { short: 'Kurz', long: 'Lang', left: 'Links', right: 'Rechts' };
 
@@ -67,6 +70,7 @@ function midIron(clubs) {
   return byId(clubs, 'i7') ?? irons[Math.floor(irons.length / 2)] ?? null;
 }
 
+// benchmark = erwartete Trefferquote (%) eines Spielers um Hcp 15. Grundlage für den Leistungs-Index (100 = Richtwert).
 export const DRILLS = [
   {
     id: 'wedge-cal',
@@ -74,6 +78,7 @@ export const DRILLS = [
     category: 'wedge',
     minutes: 30,
     target: 'green',
+    benchmark: 45,
     summary: '3 Bälle je Wedge und Schwunglänge – 9 Uhr, 10:30 Uhr, Voll.',
     description: 'Kalibriert deine Wedge-Matrix auf 30–100 m. Die Ziel-Distanzen kommen direkt aus deinem Bag.',
     resolve(clubs) {
@@ -81,11 +86,11 @@ export const DRILLS = [
       const steps = [];
       for (const w of wedges) {
         for (const s of SWINGS) {
-          const d = swingCarry(w, s.key);
-          if (d && d >= 25 && d <= 110) steps.push({ label: `${w.short} · ${s.label}`, sub: `Ziel ${Math.round(d)} m`, balls: 3 });
+          const dist = swingCarry(w, s.key);
+          if (dist && dist >= 25 && dist <= 110) steps.push({ label: `${w.short} · ${s.label}`, sub: `Ziel ${fmt(dist)}`, balls: 3 });
         }
       }
-      return steps.length ? steps : [{ label: 'Wedge · Voll', sub: 'Ziel 80 m', balls: 3 }];
+      return steps.length ? steps : [{ label: 'Wedge · Voll', sub: `Ziel ${fmt(80)}`, balls: 3 }];
     },
   },
   {
@@ -94,11 +99,12 @@ export const DRILLS = [
     category: 'driver',
     minutes: 15,
     target: 'fairway',
+    benchmark: 55,
     summary: '10 Bälle in ein 30 m breites Ziel-Fenster.',
     description: 'Wähle zwei Ziele auf der Range als Fairway-Begrenzung. Misst Trefferquote und Startlinien-Kontrolle.',
     resolve(clubs) {
-      const d = byId(clubs, 'dr') ?? clubs.find((c) => c.type === 'driver');
-      return [{ label: `${d?.name ?? 'Driver'} · Fairway-Fenster`, sub: '30 m breit', balls: 10 }];
+      const dr = byId(clubs, 'dr') ?? clubs.find((c) => c.type === 'driver');
+      return [{ label: `${dr?.name ?? 'Driver'} · Fairway-Fenster`, sub: `${fmt(30)} breit`, balls: 10 }];
     },
   },
   {
@@ -107,11 +113,12 @@ export const DRILLS = [
     category: 'iron',
     minutes: 15,
     target: 'green',
+    benchmark: 35,
     summary: '10 Schläge auf eine feste Fahne – Längen- und Richtungsstreuung.',
     description: 'Ein Schläger, eine Fahne. Bewertet wird, wie eng dein Treffbild in Länge und Richtung liegt.',
     resolve(clubs) {
       const c = midIron(clubs);
-      return [{ label: `${c?.name ?? 'Eisen 7'} · feste Fahne`, sub: c?.carry ? `Ziel ${c.carry} m` : 'Ziel wählen', balls: 10 }];
+      return [{ label: `${c?.name ?? 'Eisen 7'} · feste Fahne`, sub: c?.carry ? `Ziel ${fmt(c.carry)}` : 'Ziel wählen', balls: 10 }];
     },
   },
   {
@@ -120,6 +127,7 @@ export const DRILLS = [
     category: 'putting',
     minutes: 15,
     target: 'hole',
+    benchmark: 70,
     summary: '10 Putts aus 1,5 m und 10 aus 3 m durch ein Tee-Gate.',
     description: 'Zwei Tees knapp breiter als der Putterkopf als Gate. Trainiert Startlinie und Kurz-Putts unter Kontrolle.',
     resolve() {
@@ -135,6 +143,7 @@ export const DRILLS = [
     category: 'putting',
     minutes: 15,
     target: 'lag',
+    benchmark: 65,
     summary: '10 lange Putts aus 10–15 m in die 1-m-Zone – 3-Putts vermeiden.',
     description: 'Treffer = der Ball bleibt innerhalb eines Schlägerlänge-Radius um das Loch liegen.',
     resolve() {
@@ -150,12 +159,24 @@ export const DRILLS = [
     category: 'pressure',
     minutes: 10,
     target: 'green',
+    benchmark: 55,
     streak: 5,
     summary: '5 Pflicht-Treffer in Folge. Ein Fehlschlag setzt die Serie zurück.',
     description: 'Der „Closing Drill“ am Ende jeder Einheit. Wähle Schläger und Ziel – erst bei 5 Treffern in Folge ist Schluss.',
     resolve(clubs) {
       const c = byId(clubs, 'i9') ?? midIron(clubs);
-      return [{ label: `${c?.name ?? 'Eisen 9'} · Pflicht-Treffer`, sub: c?.carry ? `Ziel ${c.carry} m` : 'Ziel wählen', balls: Infinity }];
+      return [{ label: `${c?.name ?? 'Eisen 9'} · Pflicht-Treffer`, sub: c?.carry ? `Ziel ${fmt(c.carry)}` : 'Ziel wählen', balls: Infinity }];
     },
+  },
+];
+
+// Routinen: mehrere Drills am Stück mit automatischem Übergang.
+export const ROUTINES = [
+  {
+    id: 'tour-60',
+    name: 'Tour-Routine',
+    minutes: 60,
+    summary: 'Putting, Eisen, Driver und Druck-Finisher am Stück – mit automatischem Übergang und Gesamtauswertung.',
+    sequence: ['putting-gates', 'iron-dispersion', 'fairway-finder', 'closing'],
   },
 ];

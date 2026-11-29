@@ -1,47 +1,79 @@
-# TrueCarry – Phase 1 (MVP)
+# TrueCarry
 
 Performance-Training, Bag-Gapping und digitaler Caddie für Golfer. Installierbare, offline-fähige Web-App (PWA) für Smartphone, Tablet und Desktop – ohne Build-Schritt und ohne Abhängigkeiten.
 
-## Starten
+**Live:** <https://kaddl1988.github.io/TrueCarry> (sobald GitHub Pages aktiviert ist)
+
+## Auf dem Handy nutzen
+
+Die Live-Adresse im Handy-Browser öffnen und **„Zum Home-Bildschirm“** wählen (iPhone: Teilen-Menü, Android: Browser-Menü). Danach läuft die App wie eine normale App, auch ohne Netz auf der Range.
+
+> Über die lokale IP im WLAN (`http://192.168…`) funktionieren Installation und Offline-Modus nicht – Browser erlauben das nur über HTTPS.
+
+## Lokal entwickeln
 
 ```powershell
 npm start
 ```
 
-Dann <http://localhost:5173> öffnen. Auf dem Handy: im selben WLAN die IP des Rechners aufrufen und „Zum Home-Bildschirm“ wählen.
+Dann <http://localhost:5173> öffnen. Tests:
 
-## Was drin ist
+```powershell
+npm test
+```
+
+Bei jedem Push laufen die Tests auf GitHub. Auf `main` wird die App danach automatisch auf GitHub Pages veröffentlicht (`.github/workflows/deploy.yml`).
+
+## Funktionen
 
 | Bereich | Funktionen |
 |---|---|
-| **Home** (Clubhouse) | Form-Quote der letzten 7 Tage, Tages-Drill aus dem Schwächen-Radar, Bag-Status, letzte Einheiten, Schnellstart |
-| **Shot-Tracer** | Vorschau auf Phase 2: TV-Tracer-Linie mit Apex und Landepunkt für 7 Flugkurven, Kamera-Ausrichtungshilfe (ohne Aufzeichnung) |
-| **Training** | 6 Kern-Drills (Wedge-Kalibrierung, Fairway-Finder, Iron-Dispersion, Putting-Gates, Lag-Putting, Druck-Finisher), Filter nach Zeitbudget und Bereich, 1-Tap-Logging auf der Zielgrafik oder per Steuerkreuz, Auswertung mit Treffbild und Fehlschlag-Tendenz |
-| **Mein Bag** | Bis zu 14 Schläger, Gapping-Balken und -Kurve, automatischer Lücken-Check, editierbare Wedge-Matrix (9 Uhr / 10:30 / Voll), CSV-Import von Launch-Monitoren (Spalten, m/yd, km/h/mph und Trennzeichen werden automatisch erkannt) |
-| **Caddie** | Plays-Like-Distanz aus Wind (8 Richtungen), Höhenunterschied, Platzhöhe und Temperatur → Schläger und Schwunglänge aus dem eigenen Bag, Zielkorrektur bei Seitenwind |
+| **Home** | Form-Quote und Leistungs-Index der letzten 7 Tage, Tages-Drill aus dem Schwächen-Radar, „Drill fortsetzen“, Backup-Erinnerung |
+| **Shot-Tracer** | Vorschau auf Phase 2: TV-Tracer-Linie für 7 Flugkurven, Kamera-Ausrichtungshilfe (ohne Aufzeichnung) |
+| **Training** | 6 Kern-Drills, Tour-Routine (60 Min, automatischer Übergang), eigene Drills, 1-Tap-Logging per Zielgrafik, Steuerkreuz oder Tastatur, Auswertung mit Treffbild. Ein laufender Drill übersteht Neuladen und App-Wechsel. |
+| **Mein Bag** | 14 Schläger, Gapping-Balken und -Kurve, Lücken-Check mit distanzabhängiger Toleranz, Wedge-Matrix, CSV-Import von Launch-Monitoren, Carry-Verlauf je Schläger |
+| **Caddie** | Plays-Like aus Wind, Höhe, Platzhöhe und Temperatur; Wind-Faktor je Schläger; Wetter per Standort (Open-Meteo); Zielkorrektur bei Seitenwind |
+| **Trainer-Bericht** | Druckbare Seite bzw. PDF mit Bag, Lücken, Wedge-Matrix, Leistungs-Index und Einheiten |
+| **Einstellungen** | Meter/Yards, Licht-Modus, Backup herunterladen/einspielen, dauerhafter Speicher, Zurücksetzen |
 
-Zwei Licht-Modi: **Daylight Fairway** und **Indoor Simulator** (folgt der Systemeinstellung, umschaltbar).
+### Tastatur im Drill
+
+`Leertaste` Treffer · `←` `→` links/rechts · `↑` lang · `↓` kurz · `⌫` rückgängig
+
+## Daten & Datenschutz
+
+- Alle Daten liegen nur im Browser des Geräts (localStorage). **Regelmäßig ein Backup herunterladen** (Einstellungen). Als installierte App bittet TrueCarry den Browser, die Daten dauerhaft zu behalten.
+- Keine externen Schriften oder Tracker. Systemschriften statt Google Fonts.
+- Einzige externe Anfrage: die optionale Wetterabfrage. Sie sendet den auf ~1 km gerundeten Standort an [Open-Meteo](https://open-meteo.com) und wird nur auf Knopfdruck ausgelöst.
+
+## Rechenmodelle
+
+**Caddie:** Gegenwind +0,65 % je km/h, Rückenwind −0,35 % je km/h, multipliziert mit dem Wind-Faktor des Schlägers (0,8 + Loft/60 × 0,5; Teilschwünge × 0,85) · 1 m Höhenunterschied ≈ 1 m · −0,65 % je 100 m Platzhöhe über der Messhöhe · +0,12 % je °C unter 20 °C · Seitenwind-Drift ≈ 0,35 m je km/h und 100 m.
+
+**Lücken-Check:** erlaubte Lücke = 9 % der Carry, mindestens 13 m; kritisch ab 135 % davon. Überlappung unter 3 % (mindestens 4 m).
+
+**Leistungs-Index:** Trefferquote ÷ Richtwert des Drills × 100. Der Richtwert ist die erwartete Quote eines Spielers um Hcp 15 (z. B. Putting-Gates 70 %, Iron-Dispersion 35 %). 100 = im Soll.
 
 ## Struktur
 
 ```
-index.html, css/styles.css, manifest.webmanifest, sw.js (Offline-Cache), server.js (Dev-Server)
+index.html, css/styles.css, manifest.webmanifest, sw.js, server.js
 js/app.js        Shell, Router, Licht-Modi
-js/store.js      Lokaler Zustand (localStorage)
-js/data.js       Standard-Bag, Drill-Bibliothek
+js/store.js      Lokaler Zustand, Backup-Export/-Import
+js/units.js      Meter/Yards
+js/settings.js   Einstellungen
+js/data.js       Standard-Bag, Drill-Bibliothek, Routinen
+js/drills.js     Eingebaute + eigene Drills
 js/calc.js       Gapping, Plays-Like, Schlägerempfehlung
 js/csv.js        Launch-Monitor-Import
-js/analytics.js  Form-Quote, Schwächen-Radar
+js/analytics.js  Form-Quote, Leistungs-Index, Schwächen-Radar
 js/target.js     Zielgrafiken + Treffer-Klassifikation
-js/views/*.js    Die fünf Hauptbereiche
+js/views/*.js    Home, Shot-Tracer, Training, Bag, Caddie, Trainer-Bericht
+tests/*.test.js  Unit-Tests (node --test)
 ```
-
-## Caddie-Faustregeln
-
-Gegenwind +0,65 % je km/h · Rückenwind −0,35 % je km/h · 1 m Höhenunterschied ≈ 1 m · −0,65 % je 100 m Platzhöhe über der Messhöhe der Bag-Daten · +0,12 % je °C unter 20 °C · Seitenwind-Drift ≈ 0,35 m je km/h und 100 m.
 
 ## Nächste Phasen
 
-- **Phase 2:** Kamera-Shot-Tracker (On-Device CV), Replay, Clip-Archiv
+- **Phase 2:** Kamera-Shot-Tracker. Er braucht eine native App (Zeitlupe 120–240 fps, On-Device CV) – z. B. diese Web-App per Capacitor verpacken und nur den Tracer nativ schreiben.
 - **Phase 3:** Smartwatch-Companion (1-Blick-Caddie, 1-Tap-Logging, Kamera-Fernauslöser)
 - Sync zwischen Geräten, OCR-Scan von Launch-Monitor-Screens, Pro-Abo
